@@ -205,7 +205,10 @@ local function updateMinimapPins()
 end
 
 function ns.RefreshMapMarkers()
-	if mapProvider then mapProvider:RefreshAllData() end
+	if mapProvider and WorldMapFrame and WorldMapFrame.RefreshAllDataProviders then
+		-- MapCanvas securely dispatches providers before they acquire protected pins.
+		WorldMapFrame:RefreshAllDataProviders()
+	end
 	updateMinimapPins()
 end
 
