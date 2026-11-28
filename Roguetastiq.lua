@@ -266,8 +266,7 @@ end
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED",
 	"UNIT_AURA", "UNIT_INVENTORY_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_REGEN_ENABLED",
-	"MERCHANT_SHOW", "MERCHANT_UPDATE", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "ZONE_CHANGED_NEW_AREA",
-	"MINIMAP_UPDATE_ZOOM" }) do
+	"MERCHANT_SHOW", "MERCHANT_UPDATE", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "ZONE_CHANGED_NEW_AREA" }) do
 	events:RegisterEvent(event)
 end
 events:SetScript("OnEvent", function(_, event, unit)
@@ -310,7 +309,7 @@ events:SetScript("OnEvent", function(_, event, unit)
 		elseif event == "MERCHANT_UPDATE" then
 			ns.RefreshVendorShopping()
 		end
-		if event == "ZONE_CHANGED_NEW_AREA" or event == "MINIMAP_UPDATE_ZOOM" then ns.RefreshMapMarkers() end
+		if event == "ZONE_CHANGED_NEW_AREA" then ns.RefreshMapMarkers() end
 		ns.RefreshSecureActions()
 		ns.Render()
 	end

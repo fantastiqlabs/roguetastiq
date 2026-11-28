@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.14 — 2026-11-28
+
+### Fixed
+
+- Refresh world-map marker providers through Blizzard's secure MapCanvas dispatch, avoiding protected `SetPassThroughButtons()` calls from tainted addon event paths.
+- Stop rebuilding world-map pins on minimap zoom changes; the minimap marker ticker already handles those updates.
+
+Live Forever-client verification of map marker refreshes is pending.
+
 ## 0.0.13 — 2026-11-24
 
 ### Added
