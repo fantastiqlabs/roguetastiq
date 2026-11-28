@@ -36,10 +36,21 @@ truthy(ns.ShouldShowMapLocation(tynnus, defaults, "Alliance"), "poison vendor re
 defaults.mapShowPoisonVendor = false
 equal(ns.ShouldShowMapLocation(tynnus, defaults, "Alliance"), false, "disabled services hide the NPC")
 
-local mockedMixins = { MapCanvasPinMixin = {}, MapCanvasDataProviderMixin = {} }
+local mockedMixins = {
+	MapCanvasPinMixin = {},
+	MapCanvasDataProviderMixin = {
+		GetMap = function(self) return self.owningMap end,
+	},
+}
 _G.MapCanvasPinMixin = mockedMixins.MapCanvasPinMixin
 _G.MapCanvasDataProviderMixin = mockedMixins.MapCanvasDataProviderMixin
-_G.CreateFromMixins = function() return {} end
+_G.CreateFromMixins = function(...)
+	local result = {}
+	for _, mixin in ipairs({ ... }) do
+		for key, value in pairs(mixin) do result[key] = value end
+	end
+	return result
+end
 local createdFrames = {}
 local frameMethods = {}
 for _, method in ipairs({ "SetSize", "SetFrameStrata", "SetMouseMotionEnabled", "EnableMouse",
@@ -73,6 +84,37 @@ GameTooltip = {
 }
 GameTooltip_Hide = function() end
 RoguetastiqDB = {}
+local secureProviderDispatch = false
+local acquiredPins = 0
+local providerRefreshes = 0
+local function vector(x, y)
+	return { GetXY = function() return x, y end }
+end
+CreateVector2D = vector
+C_Map = {
+	GetWorldPosFromMapPos = function(_, position) return 1, position end,
+	GetMapPosFromWorldPos = function(_, position) return 1454, position end,
+}
+WorldMapFrame = {
+	GetMapID = function() return 1454 end,
+	RemoveAllPinsByTemplate = function() end,
+	AddDataProvider = function(self, provider)
+		self.dataProvider = provider
+		provider.owningMap = self
+	end,
+	RefreshAllDataProviders = function(self)
+		providerRefreshes = providerRefreshes + 1
+		secureProviderDispatch = true
+		self.dataProvider:RefreshAllData()
+		secureProviderDispatch = false
+	end,
+	AcquirePin = function()
+		assert(secureProviderDispatch,
+			"ADDON_ACTION_BLOCKED: Frame:SetPassThroughButtons() during tainted AcquirePin")
+		acquiredPins = acquiredPins + 1
+		return {}
+	end,
+}
 loadfile(root .. "/RoguetastiqMaps.lua")("Roguetastiq", ns)
 local clusters = ns.ClusterMapLocations({
 	{ mapID = 1454, x = 0.431, y = 0.536, name = "Shenthul" },
@@ -83,6 +125,11 @@ equal(#clusters, 2, "nearby map pins are grouped")
 equal(#clusters[1].locations, 2, "group keeps every NPC for its tooltip")
 
 ns.InitializeMaps()
+truthy(providerRefreshes > 0, "world map provider refresh uses Blizzard's secure dispatch")
+truthy(acquiredPins > 0, "world map markers are acquired through secure provider dispatch")
+local initialProviderRefreshes = providerRefreshes
+ns.RefreshMapMarkers()
+equal(providerRefreshes, initialProviderRefreshes + 1, "explicit marker refresh uses secure provider dispatch")
 local minimapPin = createdFrames[1]
 minimapPin.scripts.OnEnter(minimapPin)
 equal(GameTooltip.owner, minimapPin, "minimap tooltip uses its actual pin frame as owner")
