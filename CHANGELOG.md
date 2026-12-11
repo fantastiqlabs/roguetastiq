@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.15 — 2026-12-11
+
+- The feedback settings now offer a selectable repository URL.
+- The optional city and inn visibility setting now updates when the player enters or leaves a resting area.
+
 ## 0.0.14 — 2026-11-28
 
 ### Fixed

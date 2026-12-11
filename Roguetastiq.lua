@@ -265,7 +265,7 @@ end
 
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED",
-	"UNIT_AURA", "UNIT_INVENTORY_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_REGEN_ENABLED",
+	"UNIT_AURA", "UNIT_INVENTORY_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_REGEN_ENABLED", "PLAYER_UPDATE_RESTING",
 	"MERCHANT_SHOW", "MERCHANT_UPDATE", "MERCHANT_CLOSED", "AUCTION_HOUSE_SHOW", "ZONE_CHANGED_NEW_AREA" }) do
 	events:RegisterEvent(event)
 end
@@ -284,6 +284,8 @@ events:SetScript("OnEvent", function(_, event, unit)
 			ns.CheckHostilePlayers()
 			if ns.RefreshShoppingPlanner then ns.RefreshShoppingPlanner() end
 		end) end
+	elseif event == "PLAYER_UPDATE_RESTING" then
+		ns.Render()
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		if updatePending then ns.RefreshSecureActions() end
 		ns.Render()

@@ -1,5 +1,6 @@
 local ns = { GetChoiceIcon = function() return 1 end }
-local inCombat = false
+local inCombat, resting = false, false
+local registeredEvents, onEvent = {}, nil
 
 Enum = {
 	WeaponSlot = { MainHand = 16, OffHand = 17 },
@@ -7,10 +8,10 @@ Enum = {
 }
 C_Item = { GetWeaponEnchantInfo = function() return {} end }
 InCombatLockdown = function() return inCombat end
-IsResting = function() return false end
+IsResting = function() return resting end
 SlashCmdList = {}
 CreateFrame = function()
-	return { RegisterEvent = function() end, SetScript = function() end }
+	return { RegisterEvent = function(_, event) registeredEvents[event] = true end, SetScript = function(_, _, handler) onEvent = handler end }
 end
 
 assert(loadfile("Roguetastiq.lua"))("Roguetastiq", ns)
@@ -59,4 +60,14 @@ assert(hideCalls == 1 and showCalls == 0, "combat render defers a requested show
 inCombat = false
 ns.Render()
 assert(showCalls == 1, "bar visibility refresh applies the deferred show after combat")
-print("combat visibility checks passed")
+assert(registeredEvents.PLAYER_UPDATE_RESTING, "resting updates are registered")
+resting = true
+onEvent(nil, "PLAYER_UPDATE_RESTING")
+assert(showCalls == 2, "resting leaves visibility alone when the setting is off")
+RoguetastiqDB.hideBarInCities = true
+onEvent(nil, "PLAYER_UPDATE_RESTING")
+assert(hideCalls == 2, "entering a rest area hides the configured bar")
+resting = false
+onEvent(nil, "PLAYER_UPDATE_RESTING")
+assert(showCalls == 3, "leaving a rest area restores forced visibility")
+print("combat and resting visibility checks passed")

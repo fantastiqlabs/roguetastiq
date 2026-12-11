@@ -552,12 +552,20 @@ local function createContactSection()
 	details:SetScript("OnClick", function()
 		if ChatFrame1 then ChatFrame1:AddMessage("Roguetastiq feedback: in-game mail Steff Stabtastiq on PvP EU (Horde).") end
 	end)
-	font(optionsPanel, "Repository: https://github.com/fantastiqlabs/roguetastiq",
-		"GameFontHighlight", "TOPLEFT", optionsPanel, "TOPLEFT", 20, -365)
-	local repository = createButton(optionsPanel, "Show repository link in chat", 210, 27,
-		"TOPLEFT", optionsPanel, "TOPLEFT", 20, -393)
-	repository:SetScript("OnClick", function()
-		if ChatFrame1 then ChatFrame1:AddMessage("Roguetastiq repository: https://github.com/fantastiqlabs/roguetastiq") end
+	local repositoryURL = "https://github.com/fantastiqlabs/roguetastiq"
+	font(optionsPanel, "Repository link (select to copy)", "GameFontHighlight", "TOPLEFT", optionsPanel, "TOPLEFT", 20, -365)
+	local repository = CreateFrame("EditBox", nil, optionsPanel, "InputBoxTemplate")
+	repository:SetSize(360, 24)
+	repository:SetPoint("TOPLEFT", optionsPanel, "TOPLEFT", 26, -393)
+	repository:SetAutoFocus(false)
+	repository:SetText(repositoryURL)
+	repository:SetScript("OnEditFocusGained", function(box) box:HighlightText() end)
+	repository:SetScript("OnEscapePressed", function(box) box:ClearFocus() end)
+	repository:SetScript("OnTextChanged", function(box, userInput)
+		if userInput then
+			box:SetText(repositoryURL)
+			box:HighlightText()
+		end
 	end)
 end
 
